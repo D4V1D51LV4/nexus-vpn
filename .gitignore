@@ -1,0 +1,27 @@
+# binários e artefatos
+bin/
+dist/
+releases/
+*.exe
+*.dll
+*.db
+*.db-wal
+*.db-shm
+*.aar
+*.apk
+*.aab
+# segredos e configurações locais
+.env
+*.env.local
+secrets/
+*.jks
+*.keystore
+keystore.properties
+local.properties
+# ferramentas
+node_modules/
+target/
+.gradle/
+build/
+.idea/
+*.log
