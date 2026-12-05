@@ -32,10 +32,10 @@ import (
 )
 
 type cluster struct {
-	t      *testing.T
-	url    string
-	relay  *relay.Server
-	log    *slog.Logger
+	t     *testing.T
+	url   string
+	relay *relay.Server
+	log   *slog.Logger
 }
 
 func logger() *slog.Logger {
