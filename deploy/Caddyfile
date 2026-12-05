@@ -1,0 +1,21 @@
+# TLS automático (Let's Encrypt) para a API e o painel.
+{
+	email {$ACME_EMAIL}
+}
+
+{$NEXUS_DOMAIN} {
+	encode gzip
+	# /metrics fica restrito à rede interna (Prometheus); não é exposto publicamente.
+	@metrics path /metrics
+	respond @metrics 404
+	reverse_proxy server:8080 {
+		flush_interval -1   # long-poll do netmap
+		transport http {
+			read_timeout 60s
+		}
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+}

@@ -70,6 +70,7 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	s.Store.Audit(r.Context(), u.ID, "user.register", u.ID, map[bool]string{true: "admin", false: ""}[isAdmin], s.clientIP(r))
+	_ = s.Store.RecordLoginSuccess(r.Context(), u.ID)
 	return s.issueSession(w, r, u, 201)
 }
 

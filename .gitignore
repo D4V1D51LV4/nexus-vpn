@@ -32,3 +32,9 @@ local.properties
 *.aar
 *.apk
 .kotlin/
+
+# Implantação
+deploy/secrets/
+deploy/.env
+deploy/backups/
+deploy/updates/

@@ -1,1 +1,64 @@
-<!doctype html><meta charset="utf-8"><title>NEXUS VPN</title><p>Painel em construção.</p>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXUS VPN — Painel</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<section id="v-login" class="center hidden">
+  <form id="f-login" class="box">
+    <h1>NEXUS VPN</h1>
+    <p class="muted">Painel de administração e conta</p>
+    <label>E-mail<input id="lg-email" type="email" required autocomplete="username"></label>
+    <label>Senha<input id="lg-pass" type="password" required autocomplete="current-password"></label>
+    <label id="lg-totp-row" class="hidden">Código do autenticador<input id="lg-totp" inputmode="numeric" maxlength="6"></label>
+    <div class="error" id="lg-err"></div>
+    <button class="btn primary wide">Entrar</button>
+    <button type="button" class="btn link" id="lg-forgot">Esqueci minha senha</button>
+  </form>
+</section>
+
+<section id="v-forgot" class="center hidden">
+  <form id="f-forgot" class="box">
+    <h2>Recuperar senha</h2>
+    <p class="muted">Se o e-mail estiver cadastrado e o servidor tiver e-mail (SMTP) configurado, enviaremos um link válido por 1 hora. Sem SMTP, peça ao administrador um link de redefinição.</p>
+    <label>E-mail<input id="fg-email" type="email" required></label>
+    <div class="error" id="fg-msg"></div>
+    <button class="btn primary wide">Enviar link</button>
+    <button type="button" class="btn link" data-go="login">Voltar</button>
+  </form>
+</section>
+
+<section id="v-reset" class="center hidden">
+  <form id="f-reset" class="box">
+    <h2>Definir nova senha</h2>
+    <label>Nova senha (mínimo 10 caracteres)<input id="rs-pass" type="password" minlength="10" required autocomplete="new-password"></label>
+    <label>Repita a senha<input id="rs-pass2" type="password" minlength="10" required autocomplete="new-password"></label>
+    <div class="error" id="rs-msg"></div>
+    <button class="btn primary wide">Salvar senha</button>
+  </form>
+</section>
+
+<div id="v-app" class="app hidden">
+  <nav class="side">
+    <div class="brand">NEXUS VPN</div>
+    <button class="nav admin" data-tab="dash">Painel</button>
+    <button class="nav admin" data-tab="users">Usuários</button>
+    <button class="nav admin" data-tab="nets">Redes</button>
+    <button class="nav admin" data-tab="devs">Dispositivos</button>
+    <button class="nav admin" data-tab="sess">Sessões</button>
+    <button class="nav admin" data-tab="audit">Auditoria</button>
+    <button class="nav" data-tab="me">Minha conta</button>
+    <div class="foot"><div id="who" class="muted small"></div><button class="btn small" id="btn-logout">Sair</button></div>
+  </nav>
+  <main id="main"></main>
+</div>
+
+<dialog id="dlg"><form method="dialog" id="dlg-form"><h3 id="dlg-title"></h3><div id="dlg-body"></div><div class="error" id="dlg-err"></div>
+<div class="row end"><button class="btn" value="cancel" formnovalidate id="dlg-cancel">Cancelar</button><button class="btn primary" value="ok" id="dlg-ok">OK</button></div></form></dialog>
+<div id="toasts"></div>
+<script src="admin.js"></script>
+</body>
+</html>

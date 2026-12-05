@@ -1,0 +1,31 @@
+# Cliente NEXUS VPN para Linux (serviço). Instalação:
+#   sudo install -m 755 nexus-svc nexusctl /usr/local/bin/
+#   sudo groupadd --system nexus-vpn && sudo usermod -aG nexus-vpn $USER
+#   sudo install -m 644 nexus-vpn.service /etc/systemd/system/ && sudo systemctl enable --now nexus-vpn
+[Unit]
+Description=NEXUS VPN (cliente)
+After=network-online.target systemd-resolved.service
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/nexus-svc run
+Restart=on-failure
+RestartSec=3
+RuntimeDirectory=nexus-vpn
+RuntimeDirectoryMode=0750
+StateDirectory=nexus-vpn
+StateDirectoryMode=0700
+Environment=NEXUS_DATA_DIR=/var/lib/nexus-vpn
+AmbientCapabilities=CAP_NET_ADMIN CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_BIND_SERVICE
+DeviceAllow=/dev/net/tun rw
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_NETLINK AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

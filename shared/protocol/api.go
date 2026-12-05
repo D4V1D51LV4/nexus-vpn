@@ -70,6 +70,7 @@ type Session struct {
 	ExpiresAt time.Time `json:"expires_at"`
 	UserAgent string    `json:"user_agent"`
 	IP        string    `json:"ip"`
+	UserEmail string    `json:"user_email,omitempty"`
 	Current   bool      `json:"current"`
 }
 
@@ -283,7 +284,7 @@ type PeerStats struct {
 // ---- Administração ----
 
 type AuditEntry struct {
-	ID      int64     `json:"id"`
+	ID      string    `json:"id"`
 	At      time.Time `json:"at"`
 	ActorID string    `json:"actor_id"`
 	Actor   string    `json:"actor"`

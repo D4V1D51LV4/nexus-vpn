@@ -266,13 +266,14 @@ func (s *Store) RevokeUserSessions(ctx context.Context, userID, exceptID string)
 }
 
 func (s *Store) ListSessions(ctx context.Context, userID string) ([]protocol.Session, error) {
-	q := `SELECT id, created_at, refresh_expires, user_agent, ip FROM sessions WHERE revoked=FALSE AND refresh_expires>$1`
+	q := `SELECT s.id, s.created_at, s.refresh_expires, s.user_agent, s.ip, u.email FROM sessions s JOIN users u ON u.id=s.user_id
+	WHERE s.revoked=FALSE AND s.refresh_expires>$1`
 	args := []any{now()}
 	if userID != "" {
-		q += ` AND user_id=$2`
+		q += ` AND s.user_id=$2`
 		args = append(args, userID)
 	}
-	rows, err := s.DB.QueryContext(ctx, q+` ORDER BY created_at DESC`, args...)
+	rows, err := s.DB.QueryContext(ctx, q+` ORDER BY s.created_at DESC`, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -281,7 +282,7 @@ func (s *Store) ListSessions(ctx context.Context, userID string) ([]protocol.Ses
 	for rows.Next() {
 		var x protocol.Session
 		var c, e int64
-		if err := rows.Scan(&x.ID, &c, &e, &x.UserAgent, &x.IP); err != nil {
+		if err := rows.Scan(&x.ID, &c, &e, &x.UserAgent, &x.IP, &x.UserEmail); err != nil {
 			return nil, err
 		}
 		x.CreatedAt, x.ExpiresAt = tm(c), tm(e)

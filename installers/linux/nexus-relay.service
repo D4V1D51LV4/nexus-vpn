@@ -1,0 +1,22 @@
+# Relay sem Docker (opcional). Segredo em /etc/nexus/relay_secret (0400, dono nexus).
+[Unit]
+Description=NEXUS VPN relay + STUN
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=nexus
+Group=nexus
+ExecStart=/usr/local/bin/nexus-relay
+Environment=NEXUS_RELAY_SECRET_FILE=/etc/nexus/relay_secret
+Environment=RELAY_LISTEN=:3479
+Environment=STUN_LISTEN=:3478
+Environment=RELAY_ADMIN_LISTEN=127.0.0.1:9090
+Restart=always
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

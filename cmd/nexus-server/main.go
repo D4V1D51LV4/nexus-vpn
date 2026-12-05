@@ -35,6 +35,14 @@ func env(k, def string) string {
 }
 
 // envSecret lê o valor direto ou de um arquivo (<VAR>_FILE, compatível com Docker secrets).
+// dbDSN: NEXUS_DB ou NEXUS_DB_FILE (DSN com senha fora da linha de comando).
+func dbDSN() string {
+	if v := envSecret("NEXUS_DB"); v != "" {
+		return v
+	}
+	return "sqlite:nexus.db"
+}
+
 func envSecret(k string) string {
 	if f := os.Getenv(k + "_FILE"); f != "" {
 		b, err := os.ReadFile(f)
@@ -78,7 +86,20 @@ func parseRelays(s string) ([]api.RelayTarget, error) {
 
 func main() {
 	promote := flag.String("promote", "", "torna administrador o usuário com este e-mail e sai")
+	health := flag.Bool("healthcheck", false, "consulta /healthz local e sai (para o Docker)")
 	flag.Parse()
+	if *health {
+		addr := env("NEXUS_LISTEN", ":8080")
+		if strings.HasPrefix(addr, ":") {
+			addr = "127.0.0.1" + addr
+		}
+		c := http.Client{Timeout: 4 * time.Second}
+		resp, err := c.Get("http://" + addr + "/healthz")
+		if err != nil || resp.StatusCode != 200 {
+			os.Exit(1)
+		}
+		os.Exit(0)
+	}
 
 	level := slog.LevelInfo
 	if env("NEXUS_LOG_LEVEL", "info") == "debug" {
@@ -86,7 +107,7 @@ func main() {
 	}
 	log := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: level}))
 
-	db, dialect, err := database.Open(env("NEXUS_DB", "sqlite:nexus.db"))
+	db, dialect, err := database.Open(dbDSN())
 	if err != nil {
 		log.Error("banco", "err", err)
 		os.Exit(1)

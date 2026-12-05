@@ -1,0 +1,10 @@
+.git
+bin
+releases
+dist
+clients/windows/gui/node_modules
+clients/windows/gui/src-tauri/target
+clients/android
+deploy/secrets
+deploy/.env
+**/*.db

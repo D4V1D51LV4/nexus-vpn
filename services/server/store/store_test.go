@@ -177,3 +177,20 @@ func TestRefreshReuseRevokes(t *testing.T) {
 		t.Fatal("sessão deveria estar revogada após reuso")
 	}
 }
+
+func TestAuditList(t *testing.T) {
+	s := newTestStore(t)
+	ctx := context.Background()
+	s.Audit(ctx, "", "user.login", "alvo-1", "ok", "10.0.0.1")
+	s.Audit(ctx, "", "network.create", "alvo-2", "", "10.0.0.2")
+	l, err := s.ListAudit(ctx, 10, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(l) != 2 || l[0].Action != "network.create" || l[0].ID == "" {
+		t.Fatalf("auditoria: %+v", l)
+	}
+	if l, _ := s.ListAudit(ctx, 10, 1); len(l) != 1 {
+		t.Fatalf("offset: %d", len(l))
+	}
+}
