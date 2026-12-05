@@ -2,6 +2,14 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões: SemVer.
 
+## [1.0.1] — 2026-12-04
+
+### Corrigido
+- Windows: falha "definir rotas: Elemento não encontrado" ao entrar numa rede e tentativa
+  repetida de criar o adaptador. As rotas agora são sincronizadas sem apagar as rotas do
+  sistema, e o adaptador é liberado se a configuração falhar. Encontrado na primeira
+  instalação real.
+
 ## [1.0.0] — 2026-12-04
 
 Primeira versão.

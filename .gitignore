@@ -38,3 +38,6 @@ deploy/secrets/
 deploy/.env
 deploy/backups/
 deploy/updates/
+
+# Servidor local de desenvolvimento
+dev-data/

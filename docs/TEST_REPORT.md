@@ -50,15 +50,39 @@ emulador, com VpnService e interface TUN do sistema. Relay e STUN no IP da LAN d
   cadastro, conexão, criar rede (com descoberta LAN), convite, participantes, dispositivos,
   configurações (salvar MTU), "Verificar atualizações" (mensagem correta sem chave de
   assinatura), diagnóstico e log.
-- **Instalador NSIS** compilado (5,34 MiB). **Não executado** nesta sessão (requer UAC).
+- **Instalador NSIS**: instalado pelo usuário (1.0.0) e atualizado por cima (1.0.1) — ver §3a.
 - **App Android**: login/cadastro, conexão, entrar com convite, status, notificação.
 - **Painel web**: login, painel, usuários, redes, dispositivos, sessões, auditoria, minha
   conta, link de redefinição → nova senha → login.
+
+## 3a. Windows real (adaptador Wintun) — versão 1.0.1
+
+Executado em 2026-12-04 no PC do usuário (Windows 11), com o instalador NSIS instalado por
+ele como administrador; servidor/relay locais; par "servidor-d" (cliente completo em
+netstack) na mesma máquina.
+
+| Item | Resultado |
+|---|---|
+| Instalação 1.0.0 | Serviço `NexusVPN` rodando; cadastro e login pela interface OK |
+| Defeito encontrado na 1.0.0 | Ao entrar na rede, "definir rotas: Elemento não encontrado" e loop "não foi possível criar o adaptador" — corrigido na 1.0.1 |
+| Atualização 1.0.0 → 1.0.1 por cima | Conta, dispositivo e rede mantidos; reconexão automática após a atualização |
+| Adaptador | `NEXUS` conectado, IP 10.10.0.2/24, MTU 1280, rotas 10.10.0.0/24 na interface, regra NRPT `.nexus → 10.10.0.1` |
+| Ping 10.10.0.3 | 20/20, 0% de perda |
+| DNS | `servidor-d.teste.nexus` e `servidor-d.nexus` → 10.10.0.3; DNS externo (google.com) inalterado |
+| HTTP pelo nome `.nexus` | "NEXUS OK" |
+| TCP 1433 | `Test-NetConnection` OK pela interface NEXUS; eco de 16 MiB com conteúdo idêntico (58 Mbit/s em modo bloco-espera, limite inferior) |
+| UDP 7777 | Eco OK |
+| Relay forçado | Caminho *Relay*, ping 10/10, contadores do relay subiram; ao desligar voltou para *P2P* |
+| Memória | `nexus-svc` 44 MB, interface 28 MB |
+
+Observação: o caminho direto escolhido usou um endereço do adaptador do Radmin VPN
+(26.x.x.x) presente no PC — o NEXUS testa todos os endereços locais como candidatos.
 
 ## 4. Defeitos encontrados e corrigidos durante os testes
 
 | Defeito | Correção |
 |---|---|
+| Windows: rotas falhavam com "Elemento não encontrado" (a biblioteca apagava todas as rotas da interface, inclusive as do sistema) e, após a falha, o serviço tentava recriar o adaptador em loop | Sincronização própria de rotas (só adiciona as que faltam, remove só as do NEXUS, aceita "já existe"), nova tentativa enquanto a interface fica pronta, adaptador liberado em caso de falha — versão 1.0.1 |
 | Android: núcleo não iniciava (pasta de logs inexistente) | `NewRotatingFile` cria a pasta |
 | Painel: aba Auditoria com erro interno (ID UUID lido como número) | Tipo corrigido + teste `TestAuditList` |
 | Painel: "último acesso" vazio para quem só se cadastrou | Cadastro registra o acesso |
@@ -67,8 +91,8 @@ emulador, com VpnService e interface TUN do sistema. Relay e STUN no IP da LAN d
 
 ## 5. Pendências
 
-1. Instalar o `setup.exe` no Windows como administrador e repetir os testes 2, 8, 10 e 12
-   com o adaptador Wintun real; testar desinstalação/atualização por cima.
+1. Windows real: falta testar reinício do PC (teste 10), revogação com o adaptador real e
+   desinstalação.
 2. Testes externos 1, 4, 5, 6, 7 e 14 (procedimento no plano).
 3. Subir `deploy/docker-compose.yml` em uma VPS (o Docker estava parado neste PC; só a
    sintaxe do Compose foi validada) e rodar a API com PostgreSQL (até agora só SQLite).
