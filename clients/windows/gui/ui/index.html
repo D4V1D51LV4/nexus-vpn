@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXUS VPN</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- ===== Login / cadastro ===== -->
+<section id="view-login" class="login hidden">
+  <div class="login-card">
+    <img src="logo.png" alt="" class="login-logo">
+    <h1>NEXUS VPN</h1>
+    <p class="muted" id="login-sub">Entre na sua conta para conectar este computador.</p>
+    <form id="login-form" autocomplete="on">
+      <label>Servidor<input id="l-server" type="url" required placeholder="https://vpn.suaempresa.com.br"></label>
+      <label id="l-name-row" class="hidden">Seu nome<input id="l-name" maxlength="80"></label>
+      <label>E-mail<input id="l-email" type="email" required autocomplete="username"></label>
+      <label>Senha<input id="l-password" type="password" required autocomplete="current-password" minlength="1"></label>
+      <label id="l-totp-row" class="hidden">Código do autenticador (6 dígitos)<input id="l-totp" inputmode="numeric" maxlength="6" pattern="[0-9]{6}"></label>
+      <label>Nome deste dispositivo<input id="l-device" maxlength="64" placeholder="(nome do computador)"></label>
+      <div class="error" id="l-error"></div>
+      <button class="btn primary wide" id="l-submit" type="submit">Entrar</button>
+      <button class="btn link" id="l-toggle" type="button">Não tem conta? Criar conta</button>
+    </form>
+    <p class="muted small">Esqueceu a senha? Use “Esqueci minha senha” no painel web do servidor (endereço do servidor + /admin/) ou peça ao administrador.</p>
+  </div>
+</section>
+
+<!-- ===== Aplicativo ===== -->
+<div id="view-app" class="app hidden">
+  <nav class="sidebar">
+    <div class="brand"><img src="logo.png" alt=""><span>NEXUS VPN</span></div>
+    <button class="nav active" data-page="home">Início</button>
+    <button class="nav" data-page="networks">Redes</button>
+    <button class="nav" data-page="devices">Dispositivos</button>
+    <button class="nav" data-page="stats">Estatísticas</button>
+    <button class="nav" data-page="settings">Configurações</button>
+    <button class="nav" data-page="diag">Diagnóstico</button>
+    <div class="sidebar-foot">
+      <div class="small muted" id="who"></div>
+      <button class="btn ghost small" id="btn-quit-ui" title="Fecha só a janela; a VPN continua no serviço">Fechar interface</button>
+    </div>
+  </nav>
+
+  <main>
+    <div class="banner hidden" id="banner"></div>
+
+    <!-- Início -->
+    <section class="page" id="page-home">
+      <div class="hero">
+        <button class="power" id="btn-power" aria-label="Conectar"><span class="power-icon"></span></button>
+        <div>
+          <div class="state" id="h-state">Desconectado</div>
+          <div class="muted" id="h-sub">Clique para conectar</div>
+        </div>
+      </div>
+      <div class="cards">
+        <div class="card"><div class="k">Rede</div><div class="v" id="h-net">—</div></div>
+        <div class="card"><div class="k">IP virtual</div><div class="v mono" id="h-ip">—</div></div>
+        <div class="card"><div class="k">Dispositivos online</div><div class="v" id="h-online">0</div></div>
+        <div class="card"><div class="k">Latência média</div><div class="v" id="h-lat">—</div></div>
+        <div class="card"><div class="k">Download</div><div class="v" id="h-rx">0 B/s</div></div>
+        <div class="card"><div class="k">Upload</div><div class="v" id="h-tx">0 B/s</div></div>
+        <div class="card"><div class="k">Tempo conectado</div><div class="v" id="h-time">—</div></div>
+        <div class="card"><div class="k">Tipo de conexão</div><div class="v" id="h-type">—</div></div>
+      </div>
+      <h3>Dispositivos na rede</h3>
+      <div id="h-peers" class="peer-grid"></div>
+    </section>
+
+    <!-- Redes -->
+    <section class="page hidden" id="page-networks">
+      <div class="row between">
+        <h2>Redes</h2>
+        <div class="row gap">
+          <button class="btn" id="btn-join">Entrar com convite</button>
+          <button class="btn primary" id="btn-create-net">Criar rede</button>
+        </div>
+      </div>
+      <div id="net-list"></div>
+    </section>
+
+    <!-- Dispositivos -->
+    <section class="page hidden" id="page-devices">
+      <h2>Dispositivos conectados às suas redes</h2>
+      <table class="table"><thead><tr><th>Nome</th><th>Sistema</th><th>IP virtual</th><th>Estado</th><th>Latência</th><th>Conexão</th><th>Recebido</th><th>Enviado</th></tr></thead><tbody id="peer-table"></tbody></table>
+      <h2>Meus dispositivos</h2>
+      <table class="table"><thead><tr><th>Nome</th><th>Sistema</th><th>Versão</th><th>Última conexão</th><th>Redes</th><th></th></tr></thead><tbody id="mydev-table"></tbody></table>
+    </section>
+
+    <!-- Estatísticas -->
+    <section class="page hidden" id="page-stats">
+      <h2>Tráfego em tempo real</h2>
+      <canvas id="chart" width="900" height="240"></canvas>
+      <div class="legend"><span class="dot rx"></span>Download <span class="dot tx"></span>Upload <span class="muted small">(últimos 2 minutos)</span></div>
+      <div class="cards">
+        <div class="card"><div class="k">Total recebido</div><div class="v" id="s-rx">0 B</div></div>
+        <div class="card"><div class="k">Total enviado</div><div class="v" id="s-tx">0 B</div></div>
+        <div class="card"><div class="k">Latência média</div><div class="v" id="s-lat">—</div></div>
+        <div class="card"><div class="k">Perda de pacotes</div><div class="v small">não medida nesta versão</div></div>
+      </div>
+      <h3>Histórico de conexão</h3>
+      <ul id="history" class="history"></ul>
+    </section>
+
+    <!-- Configurações -->
+    <section class="page hidden" id="page-settings">
+      <h2>Configurações</h2>
+      <div class="settings">
+        <label class="sw"><input type="checkbox" id="c-autostart"><span>Abrir a interface ao entrar no Windows (na bandeja)</span></label>
+        <label class="sw"><input type="checkbox" id="c-autoconnect"><span>Reconectar automaticamente após reiniciar ou perder a conexão</span></label>
+        <label class="sw"><input type="checkbox" id="c-dns"><span>DNS interno (nomes como <code>servidor.nexus</code>)</span></label>
+        <label class="sw"><input type="checkbox" id="c-notify"><span>Notificações (dispositivos entrando/saindo, desconexões)</span></label>
+        <label class="sw disabled" title="Não implementado nesta versão"><input type="checkbox" disabled><span>Túnel completo (todo o tráfego pela VPN) — indisponível nesta versão; usa-se split tunnel (só as redes NEXUS)</span></label>
+        <label class="sw"><input type="checkbox" id="c-forcerelay"><span>Forçar Relay (diagnóstico: desativa o caminho direto P2P)</span></label>
+        <div class="grid2">
+          <label>MTU (0 = padrão do servidor)<input type="number" id="c-mtu" min="0" max="1420"></label>
+          <label>Porta UDP local (0 = automática)<input type="number" id="c-port" min="0" max="65535"></label>
+          <label>Tema<select id="c-theme"><option value="system">Sistema</option><option value="dark">Escuro</option><option value="light">Claro</option></select></label>
+        </div>
+        <div class="row gap"><button class="btn primary" id="btn-save-settings">Salvar</button><span class="muted small" id="settings-msg"></span></div>
+      </div>
+      <h3>Atualizações</h3>
+      <div class="row gap"><button class="btn" id="btn-update">Verificar atualizações</button><span class="muted small" id="update-msg"></span></div>
+      <h3>Privacidade e segurança</h3>
+      <p class="muted small">As chaves privadas nunca saem deste computador; ficam cifradas pelo Windows (DPAPI) e acessíveis só ao serviço. O servidor conhece apenas chaves públicas, IPs virtuais e endereços de conexão.</p>
+      <div class="row gap">
+        <button class="btn" id="btn-rotate">Renovar chaves do dispositivo</button>
+        <button class="btn danger" id="btn-logout">Sair da conta e remover este dispositivo</button>
+      </div>
+    </section>
+
+    <!-- Diagnóstico -->
+    <section class="page hidden" id="page-diag">
+      <div class="row between"><h2>Diagnóstico</h2><button class="btn" id="btn-copy-diag">Copiar relatório</button></div>
+      <pre id="diag" class="pre"></pre>
+      <div class="row between"><h3>Log do serviço</h3><button class="btn small" id="btn-refresh-log">Atualizar</button></div>
+      <pre id="log" class="pre log"></pre>
+    </section>
+  </main>
+</div>
+
+<!-- Diálogo genérico -->
+<dialog id="dlg"><form method="dialog" id="dlg-form"><h3 id="dlg-title"></h3><div id="dlg-body"></div><div class="error" id="dlg-error"></div>
+<div class="row end gap"><button class="btn" value="cancel" id="dlg-cancel" formnovalidate>Cancelar</button><button class="btn primary" value="ok" id="dlg-ok">OK</button></div></form></dialog>
+<div id="toasts"></div>
+<script src="app.js"></script>
+</body>
+</html>

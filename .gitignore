@@ -25,3 +25,10 @@ target/
 build/
 .idea/
 *.log
+
+# Android
+local.properties
+.gradle/
+*.aar
+*.apk
+.kotlin/

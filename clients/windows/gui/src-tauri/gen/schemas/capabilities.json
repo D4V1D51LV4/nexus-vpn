@@ -1,0 +1,1 @@
+{"default":{"identifier":"default","description":"Janela principal: comandos do próprio app, notificações e autoinício.","local":true,"windows":["main"],"permissions":["core:default","core:window:allow-hide","notification:default","autostart:allow-enable","autostart:allow-disable","autostart:allow-is-enabled"]}}

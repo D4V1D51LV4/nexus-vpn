@@ -35,6 +35,9 @@ type OSConfig struct {
 	DNS       []netip.Addr   // DNS interno virtual
 	Domains   []string       // sufixo DNS (ex.: nexus)
 	MTU       int
+	// LANBroadcast: alguma rede tem descoberta LAN ativa (Windows prioriza a
+	// interface para broadcast 255.255.255.255).
+	LANBroadcast bool
 }
 
 func (c OSConfig) key() string { b, _ := json.Marshal(c); return string(b) }
@@ -394,8 +397,14 @@ func (e *Engine) Connect() error {
 	return nil
 }
 
+// Disconnect desliga por ação do usuário (não reconecta no próximo início).
 func (e *Engine) Disconnect() {
 	e.disconnect(true)
+}
+
+// Shutdown desliga preservando a intenção do usuário (reconecta após reinício).
+func (e *Engine) Shutdown() {
+	e.disconnect(false)
 }
 
 func (e *Engine) disconnect(userAction bool) {
@@ -568,6 +577,7 @@ func (e *Engine) apply(ctx context.Context, nm *protocol.Netmap) error {
 			cfg.DNS = append(cfg.DNS, dns)
 		}
 		excl = append(excl, pfx)
+		cfg.LANBroadcast = cfg.LANBroadcast || n.LANDiscovery
 		pnets = append(pnets, PolicyNetwork{ID: n.ID, Name: n.Name, Prefix: pfx, SelfIP: ip, DNSIP: dns, LANDiscovery: n.LANDiscovery, LANPorts: n.LANPorts})
 	}
 	if len(cfg.DNS) > 0 {
