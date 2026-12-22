@@ -84,3 +84,7 @@ Para testar a interface do cliente no navegador, sem instalar o serviço:
 | Instalador Windows | ver [WINDOWS_INSTALL.md](docs/WINDOWS_INSTALL.md#compilar-o-instalador) | `NEXUS VPN_1.0.0_x64-setup.exe` |
 | APK Android | `scripts\build-android-core.ps1` e `clients\android\gradlew assembleDebug` | `app-debug.apk` |
 | Imagem Docker | `docker compose -f deploy/docker-compose.yml build` | `nexus-vpn:1.0.0` |
+
+## Licença
+
+O código deste projeto usa a [licença MIT](LICENSE). Os componentes de terceiros mantêm as próprias licenças, listadas em [docs/LICENSES.md](docs/LICENSES.md).
